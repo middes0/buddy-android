@@ -100,7 +100,6 @@ jobs:
       # Buddy's app for a watch, released here too, and as an AAB for Buddy Code's Wear OS track on Google Play.
       - name: Build release APKs (GitHub, F-Droid, Buddy Code, Buddy MCP, the watch app) and Buddy Code's two AABs
         env:
-          BUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUDDY_KEYSTORE_PASSWORD }}
           BUDDY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.BUDDY_UPLOAD_KEYSTORE_PASSWORD }}
         run: >-
           ./gradlew --no-daemon assembleGithubRelease assembleFdroidRelease assemblePlayRelease bundlePlayRelease
