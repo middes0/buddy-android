@@ -19,14 +19,21 @@ final class NexaPairing {
         String host = uri.getHost();
         return host != null && (host.equalsIgnoreCase("nexa-2.pages.dev")
                 || host.equalsIgnoreCase("nexa-e6c.pages.dev"))
-                && "/api".equals(uri.getPath());
+                && ("/api".equals(uri.getPath()) || "/api/v1".equals(uri.getPath()));
+    }
+
+    private static String apiRoot(String base) {
+        String normalized = base.replaceAll("/+$", "");
+        return normalized.endsWith("/v1")
+                ? normalized.substring(0, normalized.length() - 3)
+                : normalized;
     }
 
     static String exchange(String base, String pairingCode) throws Exception {
         if (pairingCode == null || pairingCode.trim().length() < 24) {
             throw new Exception("O código de pareamento da NEXA deve ter pelo menos 24 caracteres.");
         }
-        String endpoint = base.replaceAll("/+$", "") + "/v1/session";
+        String endpoint = apiRoot(base) + "/v1/session";
         HttpURLConnection con = (HttpURLConnection) new URL(endpoint).openConnection();
         con.setRequestMethod("POST");
         con.setConnectTimeout(15_000);
