@@ -50,9 +50,14 @@ final class ServiceEditor {
         // the one real difference between a service online and a server of your own: there the key is optional, and
         // its label and the note under the addresses say so, following the addresses as they're typed
         Runnable local = () -> {
-            boolean own = localOnly(anthropic.getText().toString().trim(), openai.getText().toString().trim());
-            keyLabel.setText(a.getString(own ? R.string.api_keys_key_optional_hint : adding ? R.string.api_keys_key_hint
-                    : R.string.api_keys_key_keep_hint));
+            String currentOpenAi = openai.getText().toString().trim();
+            boolean own = localOnly(anthropic.getText().toString().trim(), currentOpenAi);
+            if (NexaPairing.isNexa(currentOpenAi)) {
+                keyLabel.setText("Código de pareamento NEXA (mínimo 24 caracteres; não será salvo)");
+            } else {
+                keyLabel.setText(a.getString(own ? R.string.api_keys_key_optional_hint : adding ? R.string.api_keys_key_hint
+                        : R.string.api_keys_key_keep_hint));
+            }
             localInfo.setVisibility(own ? View.VISIBLE : View.GONE);
         };
         // A known service has filled in its name and addresses: they fold away under one row, and only the key is left
@@ -183,7 +188,8 @@ final class ServiceEditor {
                 String report, better = "";
                 boolean ok = false;
                 try {
-                    String[] r = Providers.check(useKey, an, oa);
+                    String authKey = NexaPairing.isNexa(oa) && !k.isEmpty() ? NexaPairing.exchange(oa, k) : useKey;
+                    String[] r = Providers.check(authKey, an, oa);
                     report = r[0];
                     better = r[1];
                     ok = r[2].isEmpty();
@@ -222,7 +228,12 @@ final class ServiceEditor {
             }
             // a local server without a key keeps an empty one, so the relay still finds the service
             String old = adding ? "" : Secrets.get(a, Providers.secretName(p.id));
-            final String fn = n, useKey = !k.isEmpty() ? k : old != null ? old : localOnly(an, oa) ? "" : null;
+            final String fn = n, enteredKey = !k.isEmpty() ? k : old != null ? old : localOnly(an, oa) ? "" : null;
+            if (NexaPairing.isNexa(oa) && adding && k.isEmpty()) {
+                key.requestFocus();
+                Toast.makeText(a, "Informe o código de pareamento da NEXA.", Toast.LENGTH_SHORT).show();
+                return;
+            }
             save.setEnabled(false);
             status.setVisibility(View.VISIBLE);
             status.setText(R.string.api_keys_saving);
@@ -230,16 +241,23 @@ final class ServiceEditor {
             new Thread(() -> {
                 org.json.JSONArray models = null;
                 String err = null;
+                String sessionKey = enteredKey;
                 try { // a new name isn't a reason to ask a service again; a server of your own is, since it costs
                     // nothing and you may have added models to it
                     boolean same = !adding && k.isEmpty() && an.equals(p.anthropic) && oa.equals(p.openai) && p.models.length() > 0
                             && !localOnly(an, oa);
-                    models = same ? p.models : Providers.list(useKey, an, oa);
+                    String authKey = NexaPairing.isNexa(oa) && !k.isEmpty() ? NexaPairing.exchange(oa, k) : enteredKey;
+                    sessionKey = authKey;
+                    models = same ? p.models : Providers.list(authKey, an, oa);
+                    if (models != null) {
+                        a.runOnUiThread(() -> status.setText("NEXA conectada; salvando sessão segura…"));
+                    }
                 } catch (Exception e) {
                     err = e.getMessage();
                 }
                 final org.json.JSONArray m = models;
                 final String error = err;
+                final String savedSessionKey = sessionKey;
                 a.runOnUiThread(() -> {
                     if (a.isFinishing() || a.isDestroyed()) return;
                     if (m == null) { // the service's own words
@@ -255,7 +273,10 @@ final class ServiceEditor {
                     q.openai = oa;
                     q.models = m;
                     try {
-                        Providers.save(a, q, !k.isEmpty() ? k : adding || old == null ? useKey : null);
+                        String keyToStore = NexaPairing.isNexa(oa)
+                                ? (!k.isEmpty() ? savedSessionKey : old)
+                                : (!k.isEmpty() ? k : adding || old == null ? enteredKey : null);
+                        Providers.save(a, q, keyToStore);
                     } catch (Exception e) {
                         save.setEnabled(true);
                         status.setText(e.getMessage());

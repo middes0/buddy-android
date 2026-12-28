@@ -5,7 +5,7 @@
      updates) in app/src/full/res/values/strings_full.xml, and Buddy Code's own wording of some of these is in
      app/src/play/res/values/strings_code.xml. -->
 <resources>
-    <string name="app_name" translatable="false">Buddy</string>
+    <string name="app_name" translatable="false">NEXA</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -25,8 +25,8 @@
     <string name="onboarding_stuck">Stuck?</string>
 
     <!-- Guide, welcome screen. -->
-    <string name="onboarding_welcome_title">Meet Buddy</string>
-    <string name="onboarding_welcome_text">Agents that use your phone for you.</string>
+    <string name="onboarding_welcome_title">Conheça a NEXA</string>
+    <string name="onboarding_welcome_text">Sua assistente pessoal, conectada ao seu Android.</string>
     <string name="onboarding_welcome_ask_title">Ask in plain words</string>
     <!-- An example of what a user could type. Translate it naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">“Reply to Sam that I’m late”</string>
@@ -140,7 +140,7 @@
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">New chat</string>
     <!-- Status under the app name: Buddy can start chats. -->
-    <string name="main_ready">Ready</string>
+    <string name="main_ready">NEXA pronta</string>
     <!-- The same while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">setup %1$d/%2$d</string>
     <string name="main_setup_title">Finish setup to run chats</string>
@@ -160,7 +160,7 @@
     <!-- "New chat" = the button (main_new_chat). -->
     <string name="main_empty_text">Tap New chat and say what you want done, for example: plan a weekend in Lisbon.</string>
     <!-- No chats yet, on the chat list: this line, then main_empty_try and examples; a tap puts one in a new chat to send. -->
-    <string name="main_empty_lead">Tell Buddy what you need, in your own words.</string>
+    <string name="main_empty_lead">Diga à NEXA o que você precisa, com suas próprias palavras.</string>
     <string name="main_empty_try">Try one of these</string>
     <string name="main_try_calendar">What is on my calendar tomorrow?</string>
     <string name="main_try_quiet">Turn on Do Not Disturb until 8</string>
