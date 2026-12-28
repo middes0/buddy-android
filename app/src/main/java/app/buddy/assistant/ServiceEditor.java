@@ -50,9 +50,14 @@ final class ServiceEditor {
         // the one real difference between a service online and a server of your own: there the key is optional, and
         // its label and the note under the addresses say so, following the addresses as they're typed
         Runnable local = () -> {
-            boolean own = localOnly(anthropic.getText().toString().trim(), openai.getText().toString().trim());
-            keyLabel.setText(a.getString(own ? R.string.api_keys_key_optional_hint : adding ? R.string.api_keys_key_hint
-                    : R.string.api_keys_key_keep_hint));
+            String currentOpenAi = openai.getText().toString().trim();
+            boolean own = localOnly(anthropic.getText().toString().trim(), currentOpenAi);
+            if (NexaPairing.isNexa(currentOpenAi)) {
+                keyLabel.setText("Código de pareamento NEXA (mínimo 24 caracteres; não será salvo)");
+            } else {
+                keyLabel.setText(a.getString(own ? R.string.api_keys_key_optional_hint : adding ? R.string.api_keys_key_hint
+                        : R.string.api_keys_key_keep_hint));
+            }
             localInfo.setVisibility(own ? View.VISIBLE : View.GONE);
         };
         // A known service has filled in its name and addresses: they fold away under one row, and only the key is left
