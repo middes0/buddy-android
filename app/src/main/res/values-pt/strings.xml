@@ -19,8 +19,8 @@
     <string name="onboarding_stuck">Precisa de ajuda?</string>
 
     <!-- Guide, welcome screen. -->
-    <string name="onboarding_welcome_title">Conheça o Buddy</string>
-    <string name="onboarding_welcome_text">Agentes que usam o telefone por você.</string>
+    <string name="onboarding_welcome_title">Conheça a NEXA</string>
+    <string name="onboarding_welcome_text">Sua assistente pessoal, conectada ao seu Android.</string>
     <string name="onboarding_welcome_ask_title">Peça com suas palavras</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">“Responda ao Sam que vou chegar tarde”</string>
@@ -120,7 +120,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">Novo chat</string>
-    <string name="main_ready">Pronto</string>
+    <string name="main_ready">NEXA pronta</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">configuração %1$d/%2$d</string>
     <string name="main_setup_title">Conclua a configuração para usar os chats</string>
@@ -136,7 +136,7 @@
     <string name="main_empty_title">Nenhum chat ainda</string>
     <!-- "New chat" = the button (main_new_chat). -->
     <string name="main_empty_text">Toque em Novo chat e diga o que você quer, por exemplo: planeje um fim de semana em Lisboa.</string>
-    <string name="main_empty_lead">Diga ao Buddy o que você precisa, com suas próprias palavras.</string>
+    <string name="main_empty_lead">Diga à NEXA o que você precisa, com suas próprias palavras.</string>
     <string name="main_empty_try">Experimente uma destas</string>
     <string name="main_try_calendar">O que tenho na agenda amanhã?</string>
     <string name="main_try_quiet">Ative o Não perturbe até as 8</string>
