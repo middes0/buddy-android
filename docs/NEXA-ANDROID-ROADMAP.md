@@ -27,3 +27,34 @@ NEXA is intended to ship as one native Android APK. The Buddy Android capabiliti
 ## Current status
 
 The repository is a fork of Buddy Android. The `feature/nexa-rebrand` branch is the working branch. No NEXA APK has been built yet.
+
+## Architecture inspection — 2026-12-27
+
+The Android source has now been inspected before changing the agent pipeline:
+
+- `ChatHub` owns Android chat sessions and run lifecycle.
+- `Providers` and `Relay` route provider requests; provider credentials are stored through `Secrets`, encrypted with Android Keystore.
+- `Tools` owns the phone/browser tool registry, dispatch and approval checks.
+- `McpServer` exposes the local tools to supported agents.
+- The accessibility and device-control implementation is separate from the remote model provider.
+
+### Non-regression rule
+
+Do not replace `ChatHub`, `Tools`, `McpServer`, the accessibility service, or approval handling to add NEXA. The integration must be an additional model/provider route, leaving Buddy's existing agents and tools available as fallback until NEXA has passed device tests.
+
+### Security gate before the NEXA client
+
+The existing NEXA `POST /api/chat` accepts a caller-supplied `userId` and does not currently authenticate that identity. The draft NEXA PR #39 adds an OpenAI-compatible adapter protected by one shared `NEXA_MOBILE_TOKEN`; that shared token must not be embedded in an APK. The adapter also buffers the NEXA response before emitting its compatibility stream, and explicitly advertises `tools: false`.
+
+Therefore, do not merge or ship that adapter as the Android authentication solution. Before wiring NEXA into `Providers`/ `Relay`, implement a per-user/device pairing or sign-in flow that issues revocable, scoped credentials, and enforce the authenticated identity server-side rather than trusting `X-NEXA-USER-ID`. Keep provider secrets in Cloudflare, never in the APK. The Android client may store only a revocable user/device credential using the existing `Secrets` + Android Keystore mechanism.
+
+### Current implementation checkpoint
+
+- [x] Confirmed the Buddy chat/provider/tool architecture in source.
+- [x] Confirmed device tools and approvals can remain untouched while adding a provider.
+- [x] Identified and documented the unsafe shared-token shortcut.
+- [ ] Implement NEXA per-user/device authentication on the backend.
+- [ ] Add NEXA as an optional provider route through the existing provider/Relay abstractions.
+- [ ] Add tool-call translation only after the backend can safely request a limited, explicit set of Buddy tools.
+- [ ] Validate fallback to existing Buddy agents and all phone-tool approval paths.
+- [ ] Build and test the APK on an Android device.
