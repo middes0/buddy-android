@@ -112,6 +112,7 @@ jobs:
 
       - name: Collect APK
         run: |
+          export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1):$PATH"
           mkdir -p dist
           apk=$(find app/build/outputs/apk/github/release -name '*.apk' | head -1)
           cp "$apk" "dist/buddy-${GITHUB_REF_NAME//\//-}.apk"
