@@ -74,3 +74,25 @@ Important limitation:
 - The current NEXA OpenAI-compatible adapter is text-only. It does not bridge Buddy's phone tools yet. The backend now explicitly rejects requests containing tool definitions or tool-call messages with HTTP 501 instead of silently dropping them. Until the permission-gated Android tool bridge exists, keep using an existing Buddy provider for tasks that need screen reading, taps, typing, or device actions.
 - The backend pairing endpoint must be deployed from the NEXA integration branch before pairing can work.
 - No APK build or physical-device test has passed yet.
+
+## NEXA MCP tool forwarding — 2026-12-27
+
+Backend support has now been added in the NEXA integration branch:
+
+- Buddy's OpenAI Chat Completions requests can include the native MCP phone tool schemas named `mcp__phone__*`.
+- NEXA forwards those schemas to its server-side Groq agent while retaining the NEXA system prompt and contextual user memories.
+- NEXA's own `calculate` and `search_web` tools continue to execute server-side.
+- When the model requests a phone action, the backend returns an OpenAI-compatible `tool_calls` response. The Buddy agent runtime then invokes its existing local MCP server.
+- Tool results are sent back to NEXA as normal assistant/tool messages so the model can continue and report what actually happened.
+
+Safety boundary:
+
+- The NEXA server does not execute Android actions and has no direct access to the phone.
+- Buddy's local MCP handler remains responsible for tool dispatch, screen/accessibility checks, approval cards, permission checks, refusal handling and run rules.
+- Only tool schemas whose names match the Buddy phone namespace are forwarded. The backend rejects unknown tool schemas and does not accept arbitrary remote actions.
+
+Not yet verified:
+
+- The backend syntax validation passed for the bridge implementation, but the Cloudflare Pages deployment checks were still failing at the time of the latest check.
+- No Buddy APK has been built or tested on a physical device. The bridge must be tested with harmless actions first (for example, listing apps or reading a non-sensitive screen) before enabling broader use.
+- Do not merge either pull request or describe the Android integration as complete until deployment and end-to-end device tests pass.
