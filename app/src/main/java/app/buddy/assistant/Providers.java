@@ -92,6 +92,7 @@ final class Providers {
 
     /** Presets for the editor: name, Anthropic-style address, OpenAI-style address, Chat Completions only. */
     static final String[][] PRESETS = {
+            {"NEXA", "", "https://nexa-2.pages.dev/api", "chat"},
             {"DeepSeek", "https://api.deepseek.com/anthropic", "https://api.deepseek.com", ""},
             {"OpenRouter", "https://openrouter.ai/api", "https://openrouter.ai/api/v1", ""}, // (has a Responses API: asked 2026-11-24)
             {"AI/ML API", "", "https://api.aimlapi.com/v1", ""}, // (has a Responses API: asked 2026-12-14; models: see Relay)
