@@ -58,3 +58,19 @@ Therefore, do not merge or ship that adapter as the Android authentication solut
 - [ ] Add tool-call translation only after the backend can safely request a limited, explicit set of Buddy tools.
 - [ ] Validate fallback to existing Buddy agents and all phone-tool approval paths.
 - [ ] Build and test the APK on an Android device.
+
+## Native NEXA pairing client — 2026-12-27
+
+Implemented in the Android branch:
+
+- Added a NEXA provider preset pointing to the current Pages API base.
+- Added `NexaPairing`, which exchanges the pairing code at `/api/v1/session` for a signed 30-day Bearer session.
+- The pairing code is not saved. The returned session is stored through the existing `Secrets` class, which encrypts values with Android Keystore.
+- The normal Buddy provider relay sends the session as Authorization; the JWT is never written into Buddy's Linux provider files.
+- Existing providers remain available as before.
+
+Important limitation:
+
+- The current NEXA OpenAI-compatible adapter is text-only. It does not bridge Buddy's phone tools yet. The backend now explicitly rejects requests containing tool definitions or tool-call messages with HTTP 501 instead of silently dropping them. Until the permission-gated Android tool bridge exists, keep using an existing Buddy provider for tasks that need screen reading, taps, typing, or device actions.
+- The backend pairing endpoint must be deployed from the NEXA integration branch before pairing can work.
+- No APK build or physical-device test has passed yet.
