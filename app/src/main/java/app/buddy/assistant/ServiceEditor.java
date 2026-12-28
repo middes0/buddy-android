@@ -241,13 +241,14 @@ final class ServiceEditor {
             new Thread(() -> {
                 org.json.JSONArray models = null;
                 String err = null;
+                String sessionKey = enteredKey;
                 try { // a new name isn't a reason to ask a service again; a server of your own is, since it costs
                     // nothing and you may have added models to it
                     boolean same = !adding && k.isEmpty() && an.equals(p.anthropic) && oa.equals(p.openai) && p.models.length() > 0
                             && !localOnly(an, oa);
                     String authKey = NexaPairing.isNexa(oa) && !k.isEmpty() ? NexaPairing.exchange(oa, k) : enteredKey;
+                    sessionKey = authKey;
                     models = same ? p.models : Providers.list(authKey, an, oa);
-                    final String sessionKey = authKey;
                     if (models != null) {
                         a.runOnUiThread(() -> status.setText("NEXA conectada; salvando sessão segura…"));
                     }
@@ -256,6 +257,7 @@ final class ServiceEditor {
                 }
                 final org.json.JSONArray m = models;
                 final String error = err;
+                final String savedSessionKey = sessionKey;
                 a.runOnUiThread(() -> {
                     if (a.isFinishing() || a.isDestroyed()) return;
                     if (m == null) { // the service's own words
@@ -272,7 +274,7 @@ final class ServiceEditor {
                     q.models = m;
                     try {
                         String keyToStore = NexaPairing.isNexa(oa)
-                                ? (!k.isEmpty() ? sessionKey : old)
+                                ? (!k.isEmpty() ? savedSessionKey : old)
                                 : (!k.isEmpty() ? k : adding || old == null ? enteredKey : null);
                         Providers.save(a, q, keyToStore);
                     } catch (Exception e) {
