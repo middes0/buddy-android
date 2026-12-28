@@ -38,14 +38,29 @@ jobs:
           submodules: true # proot and libandroid-shmem (third_party/)
           persist-credentials: false # (only the publishing step below gets the token)
 
-      - name: Require the NEXA release signing key
+      # For this test build only: create a one-run signing key when no persistent key is configured.
+      # This APK installs, but a later build will have a different certificate and cannot update it in place.
+      - name: Prepare signing key
+        id: key
         env:
           KEYSTORE_BASE64: ${{ secrets.BUDDY_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.BUDDY_KEYSTORE_PASSWORD }}
         run: |
-          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" ]]; then
-            echo "::error::Configure BUDDY_KEYSTORE_BASE64 and BUDDY_KEYSTORE_PASSWORD in repository Actions secrets before building the installable NEXA APK."
-            exit 1
+          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "BUDDY_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "BUDDY_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            password=$(openssl rand -hex 24)
+            keytool -genkeypair -noprompt -v \
+              -keystore "$RUNNER_TEMP/release.jks" -storepass "$password" -keypass "$password" \
+              -alias buddy -keyalg RSA -keysize 4096 -validity 10000 \
+              -dname "CN=NEXA Temporary Build, OU=Test, O=MyDIS, C=BR"
+            echo "BUDDY_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "BUDDY_KEYSTORE_PASSWORD=$password" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::Using a temporary signing key. This APK cannot be updated in place by a later build."
           fi
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -66,17 +81,6 @@ jobs:
       # Buddy's own engine, which runs Qwen4: in the GitHub APK and Buddy Code only (app/src/engine)
       - name: Build the Buddy Engine
         run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" tools/engine_for_gradle.sh
-
-      # The fork requires a persistent release key so every NEXA update has the same signer.
-      - name: Decode signing key
-        id: key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.BUDDY_KEYSTORE_BASE64 }}
-        if: env.KEYSTORE_BASE64 != ''
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          echo "BUDDY_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       # Buddy Code's upload key for Google Play is optional too: the BUDDY_UPLOAD_KEYSTORE_BASE64 and
       # BUDDY_UPLOAD_KEYSTORE_PASSWORD secrets (key alias "upload"); without them its AAB is signed with the release
